@@ -16,7 +16,7 @@ Integrates with the [Octagon Research API](https://app.octagonai.co) for AI-gene
   ```
 - A **Kalshi** account with API access (API key + RSA private key)
 - One **LLM provider key** (OpenAI / Anthropic / Google / xAI / OpenRouter / Ollama). The setup wizard collects these on first run.
-- Optional: an **[Octagon](https://app.octagonai.co)** key for AI edge analysis, and a **Tavily** key for web research.
+- Optional: an **[Octagon](https://app.octagonai.co)** key for AI edge analysis, and a **Keenable** key for web research (a Tavily key also works).
 
 ## Quick Start
 
@@ -526,7 +526,7 @@ The `watch --theme` command outputs NDJSON (one JSON object per scan cycle), sui
 
 ### Environment Variables
 
-The setup wizard (run automatically on first launch, or invoke with `kalshi init`) handles this interactively. To edit by hand:
+The setup wizard (run automatically on first launch, or invoke with `kalshi init`) collects the required keys. Set the optional web search keys by hand:
 
 ```bash
 cp env.example ~/.kalshi-bot/.env
@@ -551,7 +551,8 @@ cp env.example ~/.kalshi-bot/.env
 | `GOOGLE_API_KEY` | Google (Gemini) |
 | `XAI_API_KEY` | xAI (Grok) |
 | `OPENROUTER_API_KEY` | OpenRouter (multi-model) |
-| `TAVILY_API_KEY` | Tavily web search for event research |
+| `KEENABLE_API_KEY` | Keenable web search for event research (default) |
+| `TAVILY_API_KEY` | Tavily web search; used only when `KEENABLE_API_KEY` is unset |
 
 > **Note:** The bot defaults to GPT-5.4. If using a different provider, switch the model via the `config` command — otherwise queries will fail without `OPENAI_API_KEY`.
 
