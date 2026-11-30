@@ -526,7 +526,7 @@ The `watch --theme` command outputs NDJSON (one JSON object per scan cycle), sui
 
 ### Environment Variables
 
-The setup wizard (run automatically on first launch, or invoke with `kalshi init`) handles this interactively. To edit by hand:
+The setup wizard (run automatically on first launch, or invoke with `kalshi init`) collects the required keys. Set the optional web search keys by hand:
 
 ```bash
 cp env.example ~/.kalshi-bot/.env
