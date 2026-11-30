@@ -14,7 +14,7 @@ AI-powered prediction market terminal for [Kalshi](https://kalshi.com). Ask natu
   ```
 - A **Kalshi** account with API access (API key + RSA private key)
 - At least one **LLM API key** (OpenAI, Anthropic, Google, xAI, OpenRouter, or a local Ollama)
-- Optional: **[Octagon](https://app.octagonai.co)** key for AI edge analysis, **Tavily** key for web research
+- Optional: **[Octagon](https://app.octagonai.co)** key for AI edge analysis, **Keenable** key for web research (a Tavily key also works)
 
 ### Setup
 
@@ -58,7 +58,8 @@ bun start        # or `bun run dev` for hot-reload
 | `XAI_API_KEY` | One of these | xAI API key |
 | `OPENROUTER_API_KEY` | One of these | OpenRouter API key |
 | `OLLAMA_BASE_URL` | No | Ollama endpoint (default `http://127.0.0.1:11434`) |
-| `TAVILY_API_KEY` | No | Enables web search tool for background research |
+| `KEENABLE_API_KEY` | No | Enables web search tool for background research (Keenable) |
+| `TAVILY_API_KEY` | No | Web search via Tavily; used only when `KEENABLE_API_KEY` is unset |
 | `LANGSMITH_API_KEY` | No | LangSmith tracing for debugging |
 
 *Provide either `KALSHI_PRIVATE_KEY_FILE` or `KALSHI_PRIVATE_KEY`, not both.
@@ -436,7 +437,7 @@ Checks whether the Kalshi exchange is currently open and trading is active.
 
 ### web_search
 
-Searches the web for current events, news, and background research (powered by Tavily). Only available if `TAVILY_API_KEY` is set.
+Searches the web for current events, news, and background research (powered by Keenable, or Tavily if only `TAVILY_API_KEY` is set). Only available if one of the two keys is set.
 
 ### web_fetch
 

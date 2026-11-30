@@ -54,9 +54,14 @@ export async function handleStatus(): Promise<string> {
   const hasOctagon = !!process.env.OCTAGON_API_KEY;
   lines.push(hasOctagon ? '✓ OCTAGON_API_KEY set' : '⚠ OCTAGON_API_KEY missing — /scan and deep research will not work');
 
-  // 5. Optional: Tavily
-  const hasTavily = !!process.env.TAVILY_API_KEY;
-  lines.push(hasTavily ? '✓ TAVILY_API_KEY set (web search enabled)' : '  TAVILY_API_KEY not set (web search disabled — optional)');
+  // 5. Optional: web search (Keenable, or Tavily when only its key is set)
+  if (process.env.KEENABLE_API_KEY) {
+    lines.push('✓ KEENABLE_API_KEY set (web search enabled)');
+  } else if (process.env.TAVILY_API_KEY) {
+    lines.push('✓ TAVILY_API_KEY set (web search enabled via Tavily)');
+  } else {
+    lines.push('  KEENABLE_API_KEY not set (web search disabled — optional)');
+  }
 
   // 6. Demo mode
   if (process.env.KALSHI_USE_DEMO === 'true') {

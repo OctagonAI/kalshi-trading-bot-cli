@@ -16,6 +16,7 @@ export const CREDENTIAL_BASELINE: Record<string, string> = {
   KALSHI_API_KEY: 'test-key',
   KALSHI_PRIVATE_KEY: TEST_PRIVATE_KEY,
   KALSHI_PRIVATE_KEY_FILE: '',
+  KEENABLE_API_KEY: '',
   TAVILY_API_KEY: '',
   OPENAI_API_KEY: '',
   ANTHROPIC_API_KEY: '',

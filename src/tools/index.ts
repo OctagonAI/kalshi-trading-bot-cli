@@ -6,5 +6,5 @@ export type { RegisteredTool } from './registry.js';
 export * from './kalshi/index.js';
 
 // Search
-export { tavilySearch } from './search/index.js';
+export { keenableSearch, tavilySearch } from './search/index.js';
 export { WEB_SEARCH_DESCRIPTION } from './search/index.js';

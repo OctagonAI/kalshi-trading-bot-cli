@@ -72,7 +72,7 @@ Registered in `src/tools/registry.ts`, gated on available env vars:
   targets the demo exchange.
 - Octagon: `OCTAGON_API_KEY`, `OCTAGON_BASE_URL`, `OCTAGON_CONCURRENCY`.
 - LLM: `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`, `OLLAMA_BASE_URL`,
-  `DEFAULT_MODEL`. Search: `TAVILY_API_KEY`. Telemetry: `TELEMETRY_ENABLED`.
+  `DEFAULT_MODEL`. Search: `KEENABLE_API_KEY` (default) or `TAVILY_API_KEY` (fallback). Telemetry: `TELEMETRY_ENABLED`.
 - Loaded by `src/utils/env.ts` from `~/.kalshi-bot/.env` or a local `.env`.
   Never commit `.env` files, `*.pem` keys, or real credentials.
 

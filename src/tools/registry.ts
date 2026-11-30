@@ -7,7 +7,7 @@ import { createKalshiSearch, KALSHI_SEARCH_DESCRIPTION } from './kalshi/kalshi-s
 import { createKalshiTrade, KALSHI_TRADE_DESCRIPTION } from './kalshi/kalshi-trade.js';
 import { getExchangeStatus } from './kalshi/exchange.js';
 import { callKalshiApi } from './kalshi/api.js';
-import { tavilySearch, WEB_SEARCH_DESCRIPTION } from './search/index.js';
+import { keenableSearch, resolveWebSearchProvider, tavilySearch, WEB_SEARCH_DESCRIPTION } from './search/index.js';
 import { webFetchTool, WEB_FETCH_DESCRIPTION } from './fetch/web-fetch.js';
 import { formatToolResult } from './types.js';
 import { edgeQueryTool, EDGE_QUERY_DESCRIPTION } from './v2/edge-query.js';
@@ -132,11 +132,12 @@ export function getToolRegistry(model: string): RegisteredTool[] {
     },
   ];
 
-  // Include web_search if Tavily API key is configured
-  if (process.env.TAVILY_API_KEY) {
+  // Include web_search if a search key is configured (Keenable first, then Tavily)
+  const searchProvider = resolveWebSearchProvider();
+  if (searchProvider) {
     tools.push({
       name: 'web_search',
-      tool: tavilySearch,
+      tool: searchProvider === 'keenable' ? keenableSearch : tavilySearch,
       description: WEB_SEARCH_DESCRIPTION,
     });
   }
