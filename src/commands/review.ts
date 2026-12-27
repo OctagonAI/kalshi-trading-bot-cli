@@ -1,6 +1,4 @@
-import { callKalshiApi } from '../tools/kalshi/api.js';
-import type { KalshiPosition } from '../tools/kalshi/types.js';
-import { heldPosition, netPosition } from '../tools/kalshi/positions.js';
+import { fetchAllPositions, heldPosition, netPosition } from '../tools/kalshi/positions.js';
 import { handleAnalyze } from './analyze.js';
 import type { AnalyzeData } from './analyze.js';
 import { parsePriceField } from '../controllers/browse.js';
@@ -31,8 +29,7 @@ const SELL_THRESHOLD = 0.03; // minimum edge reversal to trigger SELL signal
  * run edge analysis on each, and return HOLD/SELL recommendations.
  */
 export async function reviewPortfolio(): Promise<PositionReview[]> {
-  const data = await callKalshiApi('GET', '/portfolio/positions');
-  const allPositions = (data.market_positions ?? data.positions ?? []) as KalshiPosition[];
+  const allPositions = await fetchAllPositions();
 
   const nonZero = allPositions.filter((p) => netPosition(p) !== 0);
 

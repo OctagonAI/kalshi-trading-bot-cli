@@ -1,6 +1,7 @@
 import { DynamicStructuredTool } from '@langchain/core/tools';
 import { z } from 'zod';
 import { callKalshiApi } from './api.js';
+import { fetchAllPositions } from './positions.js';
 import { formatToolResult } from '../types.js';
 
 export const getBalance = new DynamicStructuredTool({
@@ -24,8 +25,8 @@ export const getPositions = new DynamicStructuredTool({
     const params: Record<string, string | undefined> = {};
     if (input.event_ticker) params.event_ticker = input.event_ticker;
     if (input.ticker) params.ticker = input.ticker;
-    const data = await callKalshiApi('GET', '/portfolio/positions', { params });
-    return formatToolResult(data);
+    const positions = await fetchAllPositions(params);
+    return formatToolResult({ market_positions: positions });
   },
 });
 

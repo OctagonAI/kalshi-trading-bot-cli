@@ -1,5 +1,9 @@
-import { describe, expect, test } from 'bun:test';
-import { heldPosition, netPosition } from '../positions.js';
+import { describe, expect, test, mock, spyOn } from 'bun:test';
+import { heldPosition, netPosition, fetchAllPositions } from '../positions.js';
+import * as kalshiApi from '../api.js';
+import * as dbModule from '../../../db/index.js';
+import { createDb } from '../../../db/index.js';
+import { reviewPortfolio } from '../../../commands/review.js';
 
 describe('netPosition', () => {
   test('reads the fixed-point string production sends', () => {
@@ -38,5 +42,68 @@ describe('heldPosition', () => {
   test('a flat market holds nothing', () => {
     expect(heldPosition({ position_fp: '0.00' })).toBeNull();
     expect(heldPosition({})).toBeNull();
+  });
+});
+
+describe('fetchAllPositions', () => {
+  test('follows the response cursor across pages', async () => {
+    const calls: Array<Record<string, unknown> | undefined> = [];
+    const spy = spyOn(kalshiApi, 'callKalshiApi').mockImplementation(async (_method, path, opts) => {
+      if (path !== '/portfolio/positions') throw new Error(`unexpected path ${path}`);
+      calls.push(opts?.params);
+      if (!opts?.params?.cursor) {
+        return {
+          market_positions: [{ ticker: 'KX-PAGE1', position_fp: '2.00' }],
+          cursor: 'page-2',
+        } as any;
+      }
+      return {
+        market_positions: [{ ticker: 'KX-PAGE2', position_fp: '-1.00' }],
+        cursor: '',
+      } as any;
+    });
+
+    try {
+      const positions = await fetchAllPositions();
+      expect(positions.map((p) => p.ticker)).toEqual(['KX-PAGE1', 'KX-PAGE2']);
+      expect(calls).toHaveLength(2);
+      expect(calls[0]).toMatchObject({ limit: 1000 });
+      expect(calls[1]).toMatchObject({ limit: 1000, cursor: 'page-2' });
+    } finally {
+      spy.mockRestore();
+    }
+  });
+});
+
+describe('reviewPortfolio pagination', () => {
+  test('reviews positions on every page, not just the first', async () => {
+    const originalFetch = globalThis.fetch;
+    globalThis.fetch = mock(async (input: string | URL | Request) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
+      if (url.includes('/portfolio/positions')) {
+        const cursor = new URL(url).searchParams.get('cursor');
+        const body = cursor === 'page-2'
+          ? { market_positions: [{ ticker: 'KX-PAGE2', event_ticker: 'KX', position_fp: '-1.00' }], cursor: '' }
+          : {
+              market_positions: [{ ticker: 'KX-PAGE1', event_ticker: 'KX', position_fp: '2.00' }],
+              cursor: 'page-2',
+            };
+        return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ error: { code: 'not_found' } }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }) as unknown as typeof fetch;
+
+    const db = createDb(':memory:');
+    const dbSpy = spyOn(dbModule, 'getDb').mockReturnValue(db);
+    try {
+      const reviews = await reviewPortfolio();
+      expect(reviews.map((r) => r.ticker)).toEqual(['KX-PAGE1', 'KX-PAGE2']);
+    } finally {
+      dbSpy.mockRestore();
+      globalThis.fetch = originalFetch;
+    }
   });
 });

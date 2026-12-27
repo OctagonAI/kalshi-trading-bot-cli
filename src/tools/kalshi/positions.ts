@@ -1,4 +1,24 @@
 import type { KalshiPosition } from './types.js';
+import { fetchAllPages } from './api.js';
+
+/**
+ * Every position on the account, across all pages.
+ *
+ * GET /portfolio/positions pages by event (limit defaults to 100) and returns
+ * a cursor, so a single un-cursored call silently drops every position after
+ * the first page. Callers that list positions — review, portfolio views, the
+ * agent's portfolio overview — need the whole book.
+ */
+export async function fetchAllPositions(
+  params: Record<string, string | number | boolean | undefined> = {},
+): Promise<KalshiPosition[]> {
+  return fetchAllPages<KalshiPosition>(
+    '/portfolio/positions',
+    { limit: 1000, ...params },
+    'market_positions',
+    20,
+  );
+}
 
 /**
  * Net contracts held in a market: positive is YES, negative is NO.

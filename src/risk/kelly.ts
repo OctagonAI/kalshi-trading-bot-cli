@@ -1,11 +1,10 @@
-import { callKalshiApi, fetchAllPages, supportsFractional } from "../tools/kalshi/api.js";
+import { callKalshiApi, supportsFractional } from "../tools/kalshi/api.js";
 import type {
   KalshiBalance,
   KalshiMarket,
-  KalshiPosition,
 } from "../tools/kalshi/types.js";
 import { getBotSetting } from "../utils/bot-config.js";
-import { netPosition } from "../tools/kalshi/positions.js";
+import { fetchAllPositions, netPosition } from "../tools/kalshi/positions.js";
 
 export interface KellySizeParams {
   edge: number; // octagon_prob - market_prob (signed)
@@ -48,18 +47,11 @@ export async function fetchLiveBankroll(): Promise<LiveBankroll> {
   const balanceRes = await callKalshiApi("GET", "/portfolio/balance");
   const balance = balanceRes as unknown as KalshiBalance;
 
-  // Paginated: /portfolio/positions takes cursor + limit (max 1000) and returns
-  // a cursor for the next page. A single un-cursored call understates
-  // openExposure for any account past the first page — and that number feeds
-  // Kelly sizing and the risk gate, so positions would be sized against a
-  // bankroll that looks freer than it is. fetchAllPages warns if it hits the
-  // page cap with more pages outstanding.
-  const positions = await fetchAllPages<KalshiPosition>(
-    "/portfolio/positions",
-    { limit: 1000 },
-    "market_positions",
-    20,
-  );
+  // Every page: a single un-cursored call understates openExposure for any
+  // account past the first page — and that number feeds Kelly sizing and the
+  // risk gate, so positions would be sized against a bankroll that looks
+  // freer than it is.
+  const positions = await fetchAllPositions();
 
   const cashBalance = balance.balance;
   const portfolioValue = balance.portfolio_value;
