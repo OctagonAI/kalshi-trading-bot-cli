@@ -7,6 +7,7 @@ import { createKalshiSearch, KALSHI_SEARCH_DESCRIPTION } from './kalshi/kalshi-s
 import { createKalshiTrade, KALSHI_TRADE_DESCRIPTION } from './kalshi/kalshi-trade.js';
 import { getExchangeStatus } from './kalshi/exchange.js';
 import { callKalshiApi } from './kalshi/api.js';
+import { fetchAllPositionsResult } from './kalshi/positions.js';
 import { tavilySearch, WEB_SEARCH_DESCRIPTION } from './search/index.js';
 import { webFetchTool, WEB_FETCH_DESCRIPTION } from './fetch/web-fetch.js';
 import { formatToolResult } from './types.js';
@@ -35,11 +36,11 @@ const portfolioOverviewTool = new DynamicStructuredTool({
   description: 'Get a quick overview of the Kalshi portfolio: balance and open positions.',
   schema: z.object({}),
   func: async () => {
-    const [balanceData, positionsData] = await Promise.all([
+    const [balanceData, positions] = await Promise.all([
       callKalshiApi('GET', '/portfolio/balance'),
-      callKalshiApi('GET', '/portfolio/positions'),
+      fetchAllPositionsResult(),
     ]);
-    return formatToolResult({ balance: balanceData, positions: positionsData });
+    return formatToolResult({ balance: balanceData, positions });
   },
 });
 
